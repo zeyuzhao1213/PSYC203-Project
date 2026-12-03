@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Language Remembers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and personal, but exact: a student's working model of their own mind
+   IDEA a teacher's red-blue pencil: red marks what was lived in Chinese, blue what was lived in English
+   PICTURE the live memory network; a cue pulses outward along the links the chosen language keeps strong
+   COLOUR white paper (ink-black at night), ink, cinnabar red, cobalt blue, graphite for picture-memories
+   TYPE Source Serif 4 + Noto Serif SC for display; Inter + Noto Sans SC for text
+   LAYOUT laptop: title row with the language key at right, network 2/3 beside the memory card; phone: title, key, network, card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--ink:light-dark(#16171a,#ecebe7);--mute:light-dark(#5d6068,#a3a5ab);--line:light-dark(#e3e3e6,#2b2d31);--panel:light-dark(#f5f5f6,#1a1b1e);--zh:light-dark(#cf3426,#ff6b5a);--en:light-dark(#2541c2,#8195ff);--img:light-dark(#7a7d84,#9a9da3)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+[lang=zh]{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",Inter,sans-serif}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{padding-bottom:12px}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px}
+h1{font:600 clamp(30px,4.2vw,46px)/1.05 "Source Serif 4","Noto Serif SC",Georgia,serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1 span{display:block;font-family:"Noto Serif SC","Source Serif 4",serif;font-size:.62em;color:var(--mute);margin-top:6px;letter-spacing:0}
+.sub{margin:10px 0 0;color:var(--mute);font-size:15px}
+.key{display:flex;flex-direction:column;gap:6px}
+.key small{font-size:13px;color:var(--mute)}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:999px;padding:3px;gap:3px}
+.seg button{font:600 17px/1 Inter,"Noto Sans SC",sans-serif;min-height:44px;min-width:110px;padding:0 20px;border:0;border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button:hover{background:var(--panel)}
+.seg button[aria-pressed=true]{color:#fff}
+#bZh[aria-pressed=true]{background:var(--zh)}
+#bEn[aria-pressed=true]{background:var(--en)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.stage{padding-top:8px}
+.stage .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:24px;align-items:stretch}
+.netwrap{display:flex;flex-direction:column;gap:10px;position:relative}
+.fig{position:relative;height:clamp(420px,64vh,640px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);touch-action:pan-y}
+.fig canvas{position:absolute;inset:0;width:100%!important;height:100%!important}
+.fig .err{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mute)}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px}
+.hint{margin:0;font-size:14px;color:var(--mute)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:500 15px/1 Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--mute)}
+.legend li{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.legend svg{flex:none}
+.cap{background:var(--bg);border:1.5px solid var(--ink);border-radius:10px;padding:14px 16px}
+.touring .bar{display:none}
+.cap p{margin:0 0 10px;font-size:16px}
+.capnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.capnav span{font-size:13px;color:var(--mute);margin-right:auto;font-variant-numeric:tabular-nums}
+.capnav .btn{min-height:38px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.cue{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.cue select{flex:1;font:500 16px Inter,"Noto Sans SC",sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.tag{margin:10px 0 0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card h2{font:600 30px/1.1 "Source Serif 4","Noto Serif SC",serif;margin:2px 0 4px;letter-spacing:-.01em}
+.card h2:lang(zh){font-family:"Noto Serif SC",serif}
+.frag{margin:0;font-size:17px}
+.other{margin:4px 0 0;font-size:14px;color:var(--mute);border-left:2px solid var(--line);padding-left:10px}
+.other b{display:block;font-weight:500;font-size:13px}
+.card h3{font:600 14px/1.3 Inter,sans-serif;margin:14px 0 4px}
+.rr{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px;padding:3px 0;color:var(--mute)}
+.rr.on{color:var(--ink);font-weight:600}
+.track{height:10px;background:var(--line);border-radius:5px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:5px;transition:width .5s}
+.rr b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rr b small{font-weight:400;color:var(--mute)}
+.steps p{margin:4px 0;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}
+.sn{color:var(--mute);width:4.2em;flex:none}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:1px 9px;white-space:nowrap;cursor:pointer;font:inherit;color:inherit}
+.chip:hover{border-color:var(--ink)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot.zh{background:var(--zh)}.dot.en{background:var(--en)}.dot.both{background:linear-gradient(90deg,var(--zh) 50%,var(--en) 50%)}.dot.image{background:var(--img);border-radius:2px}
+.lost{margin:10px 0 0;font-size:14px;color:var(--mute)}
+.avg{margin:auto 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.how .wrap{border-top:1.5px solid var(--ink);padding-top:24px}
+.how h2{font:600 clamp(24px,3vw,32px)/1.1 "Source Serif 4",serif;margin:0 0 16px;letter-spacing:-.02em}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.cols h3{font:600 17px/1.3 Inter,sans-serif;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.cols p{margin:0 0 10px;font-size:16px;max-width:62ch}
+.note{margin:22px 0 0;font-size:14px;color:var(--mute);max-width:90ch}
+footer{font-size:13px;color:var(--mute)}
+#probe{position:absolute;visibility:hidden;pointer-events:none}
+@media(max-width:900px){.stage .wrap{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{height:440px}.seg button{min-width:0;flex:1}.key{width:100%}.card h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div>
+    <h1>Which language remembers?<span lang="zh">哪种语言记得</span></h1>
+    <p class="sub">Build-a-Brain: Memory × Language &amp; Thought · Zeyu Zhao · PSYC 203</p>
+  </div>
+  <div class="key" role="group" aria-label="Cue language">
+    <small>Cue language</small>
+    <div class="seg"><button id="bZh" lang="zh" aria-pressed="true">中文</button><button id="bEn" aria-pressed="false">English</button></div>
+  </div>
+</div></header>
+
+<main class="band stage"><div class="wrap">
+  <section class="netwrap">
+    <div class="fig" id="net" role="img" aria-label="Network of seventeen personal memories; links thicken or fade with the cue language"></div>
+    <div class="cap" id="cap" hidden>
+      <p id="capT"></p>
+      <div class="capnav"><span id="capN"></span><button class="btn" id="tBack">Back</button><button class="btn pri" id="tNext">Next</button><button class="btn" id="tExit">Exit</button></div>
+    </div>
+    <div class="bar">
+      <p class="hint">Click a memory to cue it, then flip the language. Drag dots to rearrange. Press L to switch.</p>
+      <div class="btns"><button class="btn pri" id="bTour">Walk me through it</button><button class="btn" id="bReset">Reset</button></div>
+    </div>
+    <ul class="legend">
+      <li><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--zh)"/></svg>Lived in Chinese</li>
+      <li><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="var(--en)"/></svg>Lived in English</li>
+      <li><svg width="12" height="12"><path d="M6 1a5 5 0 0 0 0 10z" fill="var(--zh)"/><path d="M6 1a5 5 0 0 1 0 10z" fill="var(--en)"/></svg>Lived in both</li>
+      <li><svg width="12" height="12"><rect x="1.5" y="1.5" width="9" height="9" rx="2" fill="var(--img)"/></svg>Held as a picture</li>
+      <li><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="var(--ink)" stroke-width="4.4"/></svg>Strong</li>
+      <li><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="var(--ink)" stroke-width="2.8" opacity=".7"/></svg>Medium</li>
+      <li><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="var(--ink)" stroke-width="1.4" opacity=".5"/></svg>Weak</li>
+      <li><svg width="34" height="10"><line x1="1" y1="5" x2="33" y2="5" stroke="var(--mute)" stroke-width="1.2" stroke-dasharray="2 4"/></svg>Only in the other language</li>
+    </ul>
+  </section>
+
+  <aside class="card" id="card" aria-live="polite">
+    <label class="cue" for="cueSel">Cue<select id="cueSel"></select></label>
+    <p class="tag" id="cTag"></p>
+    <h2 id="cLabel"></h2>
+    <p class="frag" id="cText"></p>
+    <p class="other"><b id="cOthLab"></b><span id="cOth"></span></p>
+    <h3>How far this cue travels</h3>
+    <div id="cReach"></div>
+    <h3>What comes back</h3>
+    <div class="steps" id="cSteps"></div>
+    <p class="lost" id="cLost"></p>
+    <p class="avg" id="cAvg"></p>
+  </aside>
+</div></main>
+
+<section class="band how"><div class="wrap">
+  <h2>How the model works</h2>
+  <div class="cols">
+    <div>
+      <h3><svg width="14" height="14"><circle cx="7" cy="7" r="6" fill="var(--ink)"/></svg>Memory is the network</h3>
+      <p>Each dot is an autobiographical memory, a person or a place from my life; each line is an association between two of them. Choosing a dot is a retrieval cue. Activation spreads outward along the links (spreading activation, Collins &amp; Loftus, 1975), weakened by each link's strength and fading a little at every step. A memory comes back when its activation stays above threshold.</p>
+      <p>A dark dot is not erased. It is available but not accessible: stored, with no route from this cue strong enough to reach it.</p>
+    </div>
+    <div>
+      <h3><svg width="14" height="14"><path d="M7 1a6 6 0 0 0 0 12z" fill="var(--zh)"/><path d="M7 1a6 6 0 0 1 0 12z" fill="var(--en)"/></svg>Language sets the weights</h3>
+      <p>The switch never adds or removes a memory. It changes how strong each link is. Encoding specificity (Tulving &amp; Thomson, 1973) says a cue works to the degree it matches the context of encoding, and for a bilingual the language being spoken is part of that context. Marian &amp; Neisser (2000) found that Russian–English bilinguals recalled more memories from their Russian-speaking years when interviewed in Russian, and more from their English-speaking years in English.</p>
+      <p>Some memories also have words in only one language. My lease taught me “Guarantor Waiver Fee”, which I cannot say in Chinese, and the poems I write after trips (七言对联 · couplets) have no real English form, so those links simply vanish in the other mode.</p>
+    </div>
+    <div>
+      <h3><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="3" fill="var(--img)"/></svg>Pictures keep their links</h3>
+      <p>Gray squares are memories I hold as images rather than sentences. Schrauf &amp; Rubin (2000) found that bilinguals can tell whether a memory comes to them “in words” or not in words at all. Dual coding (Paivio) gives such memories a nonverbal route, so their own links keep the same strength in both modes.</p>
+      <p>That is also why the nodes carry no photos: a photo is a cue in no language, and would open every memory whichever way the switch is set.</p>
+    </div>
+  </div>
+  <p class="note">The link strengths are my own estimates in three tiers (strong, medium, weak): a visualization hypothesis, not a measurement. The model does not claim my memories sit in two separate language stores; it claims the language of a cue changes which routes are easy to travel. Under the hood a step multiplies activation by 0.9, 0.6 or 0.3 for a strong, medium or weak link and by a decay of 0.85; a memory lights up at 0.15 or more.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">Zeyu Zhao · PSYC 203 Cognitive Science, Rice University · Fall 2026 · Built with p5.js</div></footer>
+
+<div id="probe" aria-hidden="true"><span data-c="bg" style="color:var(--bg)"></span><span data-c="ink" style="color:var(--ink)"></span><span data-c="mute" style="color:var(--mute)"></span><span data-c="zh" style="color:var(--zh)"></span><span data-c="en" style="color:var(--en)"></span><span data-c="img" style="color:var(--img)"></span></div>
+
+<script src="https://cdn.jsdelivr.net/npm/p5@1.9.4/lib/p5.min.js"></script>
+<script>
+{
+// ---- My memories. anchor: language the memory was lived in (zh, en, both, image) ----
+const N=[
+ {id:'soy',a:'zh',zh:['六月鲜','家里一直用六月鲜，别的牌子从来没尝过。水饺蘸料、蛋炒饭，对的就是这个味道。'],en:['soy sauce','Soy sauce. A particular brand from home; the name does not really translate.']},
+ {id:'home',a:'zh',zh:['家','厨房里的酱油味，饭桌上的家常话。这里的一切，都是用中文发生的。'],en:['home','Home, back in China.']},
+ {id:'nfls',a:'zh',zh:['南外','南外，一所外国语学校。英文是在这里学会的，可关于这里的记忆全是中文的。'],en:['high school','My high school. A foreign-language school, ironically.']},
+ {id:'poem',a:'zh',zh:['七言对联','旅行回来写七言对联：讲平仄，讲对仗，一个字都换不得。'],en:['couplets','Short poems I write after trips. They do not survive translation.']},
+ {id:'mu',a:'both',zh:['东航','坐得最多的航空公司：东航，十五次。每条广播先说中文，再说英文。'],en:['China Eastern','My most-flown airline: China Eastern, fifteen flights. Every announcement twice, Chinese first.']},
+ {id:'kyushu',a:'both',tag:'Lived in Japanese, read through Chinese',zh:['九州','两周九州：福冈、长崎、武雄、鹿儿岛。路牌上的汉字看得懂，却读不出来。'],en:['Kyushu','Two weeks in Kyushu: Fukuoka, Nagasaki, Takeo, Kagoshima. The plan broke every single day.']},
+ {id:'eric',a:'both',zh:['英文名','高中时英文名叫 Eric，上了大学改叫 Zach。中文名从来没变过。'],en:['Eric → Zach','Eric all through high school, Zach since college. Two English names, and one Chinese name that never changed.']},
+ {id:'rice',a:'both',zh:['蛋炒饭','在休斯顿的厨房里做蛋炒饭，酱油还是家里那个味道。'],en:['fried rice','Egg fried rice in my Houston kitchen, seasoned the way home tastes.']},
+ {id:'bad',a:'both',zh:['羽毛球','周末去 Gibbs 打球，固定就那两三个朋友。'],en:['badminton','Weekends at Gibbs with the same two or three friends. Arcsaber 11 Pro, strung at 25/26.']},
+ {id:'oweek',a:'en',zh:['新生周','Lovett 的 O-Week……新生周？中文里好像没有一个对得上的词。'],en:['Lovett O-Week','Lovett O-Week: my first week at Rice. Every name, rule and joke arrived in English.']},
+ {id:'chao',a:'en',zh:['Chao','从 Lovett 换到了 Chao。'],en:['Chao College','Moved from Lovett to Chao College. New residential college, same campus.']},
+ {id:'cpu',a:'en',zh:['处理器项目','COMP 326，用 Verilog 写处理器。datapath 中文叫什么？我真的不知道。'],en:['Verilog processor','COMP/ELEC 326: a 16-bit processor in Verilog, built with a teammate. Datapath, control, ALU.']},
+ {id:'troy',a:'en',zh:['密歇根实习','暑假在密歇根实习，做汽车电子。'],en:['Troy internship','Summer at H.A. Automotive Systems in Troy, Michigan: embedded systems and automotive electronics.']},
+ {id:'road',a:'en',zh:['路考','考驾照，路考过了。'],en:['Texas road test','Texas DPS road test: passed. License in hand by November.']},
+ {id:'lease',a:'en',zh:['租约','租约里那些词：Guarantor Waiver Fee、renters insurance……翻成中文我反而看不懂。'],en:['Life Tower lease','The Life Tower lease: Guarantor Waiver Fee, renters insurance, a 90-day notice clause. I learned these words by signing them.']},
+ {id:'sat',a:'image',zh:['卫星图','无聊的时候打开卫星图：先找一座城市，再找它的机场。'],en:['satellite view','Bored? Satellite view. Pick a city, then hunt for its airport.']},
+ {id:'ship',a:'image',zh:['1:700 战舰','只做 1:700 的战舰模型，从来不做别的。'],en:['1:700 warships','1:700 scale warship models. Only warships.']}
+];
+// ---- Links: [a, b, strength when cued in Chinese, strength when cued in English]; 3 strong, 2 medium, 1 weak, 0 none ----
+const LK=[
+ ['home','soy',3,1],['home','nfls',3,1],['home','mu',3,1],['soy','rice',3,1],['nfls','poem',2,0],['poem','kyushu',3,0],
+ ['nfls','eric',2,2],['mu','kyushu',2,1],['mu','sat',2,2],['sat','ship',2,2],['eric','chao',1,3],['eric','oweek',1,3],
+ ['rice','lease',1,2],['bad','chao',2,2],['oweek','chao',1,3],['chao','cpu',1,2],['cpu','troy',0,3],['troy','road',1,2],['road','lease',0,2]
+];
+const TW=[0,.3,.6,.9],DEC=.85,TH=.15,STEP=430,OTH=N.length-1;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAG={zh:'Lived in Chinese',en:'Lived in English',both:'Lived in both',image:'Held as a picture'};
+const LN={zh:'Chinese',en:'English'};
+const ix={};N.forEach((n,i)=>ix[n.id]=i);
+const adj=N.map(()=>[]);
+LK.forEach((l,k)=>{adj[ix[l[0]]].push([ix[l[1]],k]);adj[ix[l[1]]].push([ix[l[0]],k])});
+const tier=(k,L)=>LK[k][L==='zh'?2:3];
+const other=L=>L==='zh'?'en':'zh';
+const $=id=>document.getElementById(id);
+
+// spreading activation: strongest path wins; each step multiplies by link strength and decay
+function spread(src,L){
+  const n=N.length,a=Array(n).fill(0),hop=Array(n).fill(-1),par=Array(n).fill(-1),via=Array(n).fill(-1),done=Array(n).fill(false);
+  a[src]=1;hop[src]=0;
+  for(;;){
+    let u=-1;
+    for(let i=0;i<n;i++)if(!done[i]&&a[i]>=TH&&(u<0||a[i]>a[u]))u=i;
+    if(u<0)break;
+    done[u]=true;
+    for(const [v,k] of adj[u]){const nv=a[u]*TW[tier(k,L)]*DEC;if(!done[v]&&nv>a[v]){a[v]=nv;hop[v]=hop[u]+1;par[v]=u;via[v]=k}}
+  }
+  for(let i=0;i<n;i++)if(a[i]<TH){hop[i]=-1;par[i]=-1;via[i]=-1}
+  return {a,hop,par,via,max:Math.max(...hop)};
+}
+const reached=r=>r.hop.map((h,i)=>h>0?i:-1).filter(i=>i>=0);
+const avg=L=>(N.reduce((s,_,i)=>s+reached(spread(i,L)).length,0)/N.length).toFixed(1);
+
+let lang='zh',sel=ix.soy,R=spread(sel,'zh'),fireT=performance.now()+600,tourI=-1;
+const cw=LK.map(l=>TW[l[2]]);
+const P=N.map(()=>({x:0,y:0,vx:0,vy:0}));
+let W=600,H=480,drag=-1,moved=false,px0=0,py0=0,hover=-1;
+const col={};
+function readCols(){for(const s of $('probe').children){const m=getComputedStyle(s).color.match(/[\d.]+/g)||[0,0,0];col[s.dataset.c]=m.slice(0,3).map(Number)}}
+const rgba=(c,al=1)=>`rgba(${c[0]},${c[1]},${c[2]},${al})`;
+readCols();
+const themeObs=new MutationObserver(readCols);
+themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readCols);
+
+function scatter(){
+  let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  const home={zh:[.27,.42],en:[.73,.45],both:[.5,.5],image:[.5,.84]};
+  N.forEach((n,i)=>{const h=home[n.a];P[i].x=W*(h[0]+(rnd()-.5)*.24);P[i].y=H*(h[1]+(rnd()-.5)*.34);P[i].vx=P[i].vy=0});
+  for(let i=0;i<500;i++)tick();
+}
+function tick(){
+  const n=P.length,L0=Math.max(66,Math.min(W,H)*.235),gx=W<520?.006:.0026,gy=W<520?.004:.0042;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+    let dx=P[j].x-P[i].x,dy=P[j].y-P[i].y,d2=dx*dx+dy*dy;
+    if(d2<1){dx=.5;dy=.3;d2=1}
+    const d=Math.sqrt(d2),f=Math.min(6,L0*L0*.5/d2),fx=dx/d*f,fy=dy/d*f;
+    P[i].vx-=fx;P[i].vy-=fy;P[j].vx+=fx;P[j].vy+=fy;
+  }
+  LK.forEach((l,k)=>{
+    const w=cw[k];if(w<.02)return;
+    const a=P[ix[l[0]]],b=P[ix[l[1]]],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=.05*w*(d-L0*(1.45-w));
+    a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f;
+  });
+  P.forEach((p,i)=>{
+    if(i===drag){p.vx=p.vy=0;return}
+    p.vx=(p.vx+(W*.5-p.x)*gx)*.8;p.vy=(p.vy+(H*.5-p.y)*gy)*.8;
+    p.x=Math.max(26,Math.min(W-26,p.x+p.vx));p.y=Math.max(24,Math.min(H-24,p.y+p.vy));
+  });
+}
+
+function cue(i,fire=true){
+  sel=i;R=spread(i,lang);fireT=RM?-1e9:performance.now()+(fire?0:350);
+  $('cueSel').value=N[i].id;card();
+}
+function setLang(L){
+  lang=L;
+  $('bZh').setAttribute('aria-pressed',L==='zh');$('bEn').setAttribute('aria-pressed',L==='en');
+  if(RM)LK.forEach((l,k)=>{cw[k]=TW[tier(k,L)]});
+  cue(sel,false);
+}
+
+function chip(i){const n=N[i];return `<button class="chip" data-i="${i}" lang="${lang}"><span class="dot ${n.a}"></span>${n[lang][0]}</button>`}
+function card(){
+  const n=N[sel],cur=n[lang],oth=n[other(lang)];
+  $('cTag').innerHTML=`<span class="dot ${n.a}"></span>${n.tag||TAG[n.a]}`;
+  $('cLabel').textContent=cur[0];$('cLabel').lang=lang;
+  $('cText').textContent=cur[1];$('cText').lang=lang;
+  $('cOthLab').textContent=`The same memory, cued in ${lang==='zh'?'English':'Chinese'}`;
+  $('cOth').textContent=oth[1];$('cOth').lang=other(lang);
+  const r={zh:spread(sel,'zh'),en:spread(sel,'en')};
+  $('cReach').innerHTML=['zh','en'].map(L=>{const c=reached(r[L]).length;return `<div class="rr${L===lang?' on':''}"><span>Cued in ${LN[L]}</span><span class="track"><i style="width:${c/OTH*100}%;background:var(--${L})"></i></span><b>${c}<small> / ${OTH}</small></b></div>`}).join('');
+  const now=r[lang],steps=[];
+  for(let h=1;h<=now.max;h++)steps.push(`<p><span class="sn">${h} step${h>1?'s':''}</span>${now.hop.map((x,i)=>x===h?i:-1).filter(i=>i>=0).map(chip).join('')}</p>`);
+  $('cSteps').innerHTML=steps.join('')||'<p>Nothing. The cue stops where it starts.</p>';
+  const lost=reached(now).filter(i=>r[other(lang)].hop[i]<1);
+  $('cLost').innerHTML=lost.length?`Lost if cued in ${lang==='zh'?'English':'Chinese'}: ${lost.map(chip).join(' ')}`:`Nothing here is lost by switching to ${lang==='zh'?'English':'Chinese'}.`;
+}
+$('cAvg').textContent=`Across all ${N.length} cues, a memory reaches ${avg('zh')} others on average in Chinese and ${avg('en')} in English. Switching languages moves memory around more than it shrinks it.`;
+$('cueSel').innerHTML=N.map(n=>`<option value="${n.id}">${n.zh[0]} · ${n.en[0]}</option>`).join('');
+$('cueSel').addEventListener('change',e=>cue(ix[e.target.value]));
+$('card').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)cue(+b.dataset.i)});
+$('bZh').addEventListener('click',()=>setLang('zh'));
+$('bEn').addEventListener('click',()=>setLang('en'));
+$('bReset').addEventListener('click',()=>{endTour();scatter();LK.forEach((l,k)=>{cw[k]=TW[l[2]]});setLang('zh');cue(ix.soy)});
+
+// ---- guided walkthrough ----
+const T=[
+ ['zh','soy',c=>`六月鲜 · soy sauce: the brand my family always used. Cued in Chinese, it travels through home, high school and the flights home: ${c} of ${OTH} memories light up.`],
+ ['en','soy',c=>`The same cue in English. The links it needs were built in Chinese, so they go thin and the pulse stalls after one step: ${c} of ${OTH}. The memory is still stored; the cue just cannot reach it.`],
+ ['en','troy',c=>`Now a memory that happened in English: my internship in Troy. In English it spreads across Rice and Houston: ${c} of ${OTH}.`],
+ ['zh','troy',c=>`Cued in Chinese, it barely moves: ${c} of ${OTH}. I never had Chinese words for most of that summer.`],
+ ['zh','eric',c=>`A bridge: my own English name. Cued in Chinese, it leads back to high school and home (${c} memories).`],
+ ['en','eric',c=>`Cued in English, the same name leads to Rice instead (${c} memories). Similar reach, a different life.`],
+ ['en','sat',()=>`Gray squares are memories I keep as pictures, not sentences. Flip the language now: their own links do not move.`],
+ ['zh','soy',()=>`Your turn. Cue any memory, then flip the language and watch which links hold.`]
+];
+function showStep(){
+  const [L,c,f]=T[tourI];
+  if(lang!==L){lang=L;$('bZh').setAttribute('aria-pressed',L==='zh');$('bEn').setAttribute('aria-pressed',L==='en')}
+  cue(ix[c],false);
+  $('capT').textContent=f(reached(spread(ix[c],L)).length);
+  $('capN').textContent=`${tourI+1} / ${T.length}`;
+  $('tBack').disabled=tourI===0;$('tNext').textContent=tourI===T.length-1?'Finish':'Next';
+}
+function endTour(){tourI=-1;$('cap').hidden=true;$('cap').parentNode.classList.remove('touring')}
+$('bTour').addEventListener('click',()=>{tourI=0;$('cap').hidden=false;$('cap').parentNode.classList.add('touring');showStep();$('tNext').focus()});
+$('tNext').addEventListener('click',()=>{if(tourI>=T.length-1)return endTour();tourI++;showStep()});
+$('tBack').addEventListener('click',()=>{if(tourI>0){tourI--;showStep()}});
+$('tExit').addEventListener('click',endTour);
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('select'))return;
+  if(e.key==='l'||e.key==='L')setLang(other(lang));
+  if(tourI>=0&&e.key==='ArrowRight')$('tNext').click();
+  if(tourI>=0&&e.key==='ArrowLeft')$('tBack').click();
+  if(tourI>=0&&e.key==='Escape')endTour();
+});
+card();
+
+// ---- drawing (p5.js) ----
+const el=$('net');
+if(!window.p5){el.innerHTML='<p class="err">The network needs p5.js, which did not load. Check the connection and reload.</p>'}
+else new p5(s=>{
+  const hit=()=>{let b=-1,bd=1e9;P.forEach((p,i)=>{const d=Math.hypot(p.x-s.mouseX,p.y-s.mouseY);if(d<20&&d<bd){bd=d;b=i}});return b};
+  const inside=()=>s.mouseX>=0&&s.mouseX<=W&&s.mouseY>=0&&s.mouseY<=H;
+  s.setup=()=>{
+    W=el.clientWidth;H=el.clientHeight;s.createCanvas(W,H);scatter();
+    const sizeObs=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight;if(w&&h&&(w!==W||h!==H)){P.forEach(p=>{p.x*=w/W;p.y*=h/H});W=w;H=h;s.resizeCanvas(W,H)}});
+    sizeObs.observe(el);
+  };
+  s.mousePressed=()=>{if(!inside())return;const i=hit();if(i<0)return;drag=i;moved=false;px0=s.mouseX;py0=s.mouseY;return false};
+  s.mouseDragged=()=>{if(drag<0)return;if(Math.hypot(s.mouseX-px0,s.mouseY-py0)>6)moved=true;if(moved){P[drag].x=s.mouseX;P[drag].y=s.mouseY}return false};
+  s.mouseReleased=()=>{if(drag<0)return;const i=drag;drag=-1;if(!moved){if(tourI>=0)endTour();cue(i)}};
+  s.draw=()=>{
+    const t=performance.now()-fireT,c=s.drawingContext,ac=col[lang];
+    LK.forEach((l,k)=>{cw[k]+=(TW[tier(k,lang)]-cw[k])*.05});
+    tick();
+    s.background(...col.bg);
+    const lit=i=>R.hop[i]>=0&&t>=R.hop[i]*STEP;
+    c.lineCap='round';
+    LK.forEach((l,k)=>{
+      const i=ix[l[0]],j=ix[l[1]],a=P[i],b=P[j],w=cw[k];
+      c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);
+      if(w<.05){if(!tier(k,other(lang)))return;c.setLineDash([2,5]);c.strokeStyle=rgba(col.mute,.5);c.lineWidth=1.2;c.stroke();c.setLineDash([]);return}
+      const tree=(R.via[j]===k&&lit(j))||(R.via[i]===k&&lit(i));
+      c.strokeStyle=tree?rgba(ac,.85):rgba(col.ink,.12+.4*w);
+      c.lineWidth=.8+w*4+(tree?.6:0);c.stroke();
+    });
+    if(t>0&&t<(R.max+1)*STEP)R.hop.forEach((h,v)=>{
+      if(h<1)return;const q=(t-(h-1)*STEP)/STEP;if(q<0||q>1)return;
+      const a=P[R.par[v]],b=P[v];c.fillStyle=rgba(ac);c.beginPath();c.arc(a.x+(b.x-a.x)*q,a.y+(b.y-a.y)*q,4.5,0,7);c.fill();
+    });
+    hover=inside()?hit():-1;
+    N.forEach((n,i)=>{
+      const p=P[i],r=i===sel?12:9,on=lit(i),al=on?1:.28;
+      if(on&&i!==sel){c.fillStyle=rgba(ac,.1+.22*R.a[i]);c.beginPath();c.arc(p.x,p.y,r+4+8*R.a[i],0,7);c.fill()}
+      if(R.hop[i]>=0){const lt=t-R.hop[i]*STEP;if(lt>=0&&lt<750){c.strokeStyle=rgba(ac,(1-lt/750)*.7);c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,r+lt/750*26,0,7);c.stroke()}}
+      c.globalAlpha=al;c.lineWidth=2.5;c.strokeStyle=rgba(col.bg);
+      if(n.a==='image'){c.fillStyle=rgba(col.img);c.beginPath();c.roundRect(p.x-r*.9,p.y-r*.9,r*1.8,r*1.8,3);c.fill();c.stroke()}
+      else if(n.a==='both'){c.beginPath();c.arc(p.x,p.y,r,Math.PI/2,Math.PI*1.5);c.fillStyle=rgba(col.zh);c.fill();c.beginPath();c.arc(p.x,p.y,r,-Math.PI/2,Math.PI/2);c.fillStyle=rgba(col.en);c.fill();c.beginPath();c.arc(p.x,p.y,r,0,7);c.stroke()}
+      else{c.beginPath();c.arc(p.x,p.y,r,0,7);c.fillStyle=rgba(col[n.a]);c.fill();c.stroke()}
+      c.globalAlpha=1;
+      if(i===sel){c.strokeStyle=rgba(col.ink);c.lineWidth=2;c.beginPath();c.arc(p.x,p.y,r+5,0,7);c.stroke()}
+      if(i===hover&&i!==sel){c.strokeStyle=rgba(col.ink,.6);c.lineWidth=1.5;c.beginPath();c.arc(p.x,p.y,r+4,0,7);c.stroke()}
+      const txt=n[lang][0],big=i===sel||i===hover;
+      c.font=`${big?600:500} ${i===sel?16:13.5}px Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif`;
+      const right=p.x<W-c.measureText(txt).width-r-18;
+      c.textAlign=right?'left':'right';c.textBaseline='middle';
+      const tx=right?p.x+r+7:p.x-r-7;
+      c.lineWidth=4;c.lineJoin='round';c.strokeStyle=rgba(col.bg,.92);c.strokeText(txt,tx,p.y);
+      c.fillStyle=rgba(on||big?col.ink:col.mute,on||big?1:.75);c.fillText(txt,tx,p.y);
+    });
+    s.cursor(hover>=0?'pointer':'default');
+  };
+},el);
+}
+</script>
+</body>
+</html>
